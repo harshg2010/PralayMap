@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PralayMap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style2.css">
+</head>
+<body>
+
+<!-- ================================================================ NAV -->
+<header class="topbar" id="topbar">
+  <div class="org left">
+    <img src="logos/iitbhu.png" alt="IIT (BHU) Varanasi" onerror="this.parentNode.classList.add('nologo')">
+    <span class="org-txt">IIT (BHU) Varanasi</span>
+  </div>
+<nav class="nav" id="nav">
+  <a class="logo" href="#top"><span class="logo-mark"></span>PralayMap</a>
+  <div class="nav-links">
+    <a href="#inputs" data-sec="inputs"><b>01</b> Inputs</a>
+    <a href="#diffusion" data-sec="diffusion"><b>02</b> Diffusion</a>
+    <a href="#segment" data-sec="segment"><b>03</b> Segmentation</a>
+  </div>
+</nav>
+  <div class="org right">
+    <img src="logos/anrf.png" alt="Anusandhan National Research Foundation (ANRF)" onerror="this.parentNode.classList.add('nologo')">
+    <span class="org-txt">ANRF</span>
+  </div>
+</header>
+
+<!-- ================================================================ HERO -->
+<header class="hero" id="top">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-shade"></div>
+  <div class="hero-inner">
+    <h1 class="title"><span class="grad">PralayMap</span></h1>
+    <p class="tagline">From noise to flood map.</p>
+    <p class="tagline">A Divergence Guided Diffusion-Convolution Framework for Flood Inundation Mapping</p>
+    <div class="flow-chips">
+      <span>Radar + optical</span><i>→</i><span>Diffusion denoising</span><i>→</i><span>U-Net</span><i>→</i><span>Water mask</span>
+    </div>
+    <a class="cta" href="#inputs">Start <span>↓</span></a>
+  </div>
+  <svg class="waves" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true">
+    <path class="w1" d="M0 80 C 360 140 1080 20 1440 80 C 1800 140 2520 20 2880 80 C 3240 140 3960 20 4320 80 L4320 160 L0 160Z"/>
+    <path class="w2" d="M0 100 C 360 45 1080 155 1440 100 C 1800 45 2520 155 2880 100 C 3240 45 3960 155 4320 100 L4320 160 L0 160Z"/>
+    <path class="w3" d="M0 122 C 360 144 1080 100 1440 122 C 1800 144 2520 100 2880 122 C 3240 144 3960 100 4320 122 L4320 160 L0 160Z"/>
+  </svg>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<main>
+  <!-- ============================================================ 01 INPUTS -->
+  <section class="sec" id="inputs">
+    <div class="sec-head reveal">
+      <span class="num">01</span>
+      <div>
+        <h2>Two inputs</h2>
+        <p class="in-pair">
+          <span class="in-pill radar"><i></i>Radar <small>Sentinel-1</small></span>
+          <span class="in-plus">+</span>
+          <span class="in-pill water"><i></i>Water Index <small>NDWI · Sentinel-2</small></span>
+        </p>
+      </div>
+    </div>
+
+    <!-- A: sensors -->
+    <div class="sub reveal"><span class="sub-n">A</span><h3>Two sensors</h3><span class="sub-hint">Add cloud or switch to night</span></div>
+    <div class="duo reveal">
+      <figure class="sensor glass">
+        <div class="sensor-img"><canvas id="sSar"></canvas><span class="vis" id="visSar"></span></div>
+        <figcaption>
+          <b>Radar Image</b>
+          <span class="chips"><span class="chip good">sees through cloud</span><span class="chip good">day &amp; night</span><span class="chip bad">speckle noise</span></span>
+        </figcaption>
+      </figure>
+      <figure class="sensor glass">
+        <div class="sensor-img"><canvas id="sOpt"></canvas><span class="vis" id="visOpt"></span></div>
+        <figcaption>
+          <b>Water Index</b>
+          <span class="chips"><span class="chip good">clear water signal</span><span class="chip bad">blocked by cloud</span><span class="chip bad">needs daylight</span></span>
+        </figcaption>
+      </figure>
+      <div class="duo-ctrl glass">
+        <label for="cloud">☁ Cloud cover <output id="cloudOut">0%</output></label>
+        <input type="range" id="cloud" min="0" max="90" value="0">
+        <button class="btn toggle" id="nightBtn" aria-pressed="false">☾ Night</button>
+      </div>
+    </div>
+
+    <!-- B: NDWI -->
+    <div class="sub reveal"><span class="sub-n">B</span><h3>NDWI from two bands</h3><span class="sub-hint">Pick a surface or move the bands</span></div>
+    <div class="ndwi-lab glass reveal">
+      <div class="ndwi-in">
+        <div class="presets" id="presets"></div>
+        <label class="band"><span><i class="sw g"></i>Green · B3</span><input type="range" id="bG" min="0" max="0.6" step="0.01" value="0.08"><output id="bGo"></output></label>
+        <label class="band"><span><i class="sw n"></i>Near-IR · B8</span><input type="range" id="bN" min="0" max="0.6" step="0.01" value="0.03"><output id="bNo"></output></label>
+      </div>
+      <div class="ndwi-out">
+        <div class="formula big" id="ndwiF"></div>
+        <div class="gauge"><div class="gauge-bar"></div><div class="gauge-mk" id="gMk"><span id="gVal"></span></div>
+          <div class="gauge-l"><span>−1 · dry land</span><span>0</span><span>+1 · water</span></div></div>
+        <p class="verdict center" id="ndwiV"></p>
+      </div>
+    </div>
+
+    <!-- C: patches -->
+    <div class="sub reveal"><span class="sub-n">C</span><h3>5 km × 5 km satellite image</h3><span class="sub-hint">Hover to pick an image</span></div>
+    <div class="patch-grid reveal">
+      <div class="patch-main glass">
+        <canvas id="pMain"></canvas>
+        <div class="patch-bar">
+          <div class="seg" id="pLayer"><button data-l="vh" class="on">Radar</button><button data-l="ndwi">NDWI</button><button data-l="gt">Mask Y</button></div>
+          <div class="seg" id="pStride"><button data-s="50">No overlap</button><button data-s="40">20%</button><button data-s="25" class="on">50% overlap</button></div>
+        </div>
+      </div>
+      <aside class="patch-side glass">
+        <div class="stack3d">
+          <div class="layer l2"><canvas id="pNd"></canvas><span>H₂ NDWI</span></div>
+          <div class="layer l1"><canvas id="pVh"></canvas><span>H₁ VH</span></div>
+        </div>
+        <div class="arrow-down">↓ predict</div>
+        <div class="ymask"><canvas id="pY"></canvas><span>Y · 1 = water, 0 = not water</span></div>
+        <div class="thr-stats" id="pStats"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================================================ 02 DIFFUSION -->
+  <section class="sec" id="diffusion">
+    <div class="sec-head reveal">
+      <span class="num">02</span>
+      <div>
+        <h2>Diffusion branch · denoising</h2>
+        <p>Add noise on a schedule, learn to predict it, subtract it.</p>
+      </div>
+    </div>
+
+    <!-- A: forward -->
+    <div class="sub reveal"><span class="sub-n">A</span><h3>Forward process · T = 200 steps</h3><span class="sub-hint">Drag t or press play</span></div>
+    <div class="fwd-grid reveal">
+      <div class="fwd-main glass">
+        <canvas id="fXt"></canvas>
+        <span class="t-badge" id="fBadge">t = 0</span>
+      </div>
+      <aside class="fwd-side glass">
+        <div class="row">
+          <div class="seg" id="fChan"><button data-ch="0" class="on">Radar</button><button data-ch="1">Water Index</button></div>
+          <button class="btn primary" id="fPlay">▶ Play</button>
+        </div>
+        <input type="range" id="fT" min="0" max="199" value="0" aria-label="Diffusion step t">
+        <div class="formula" id="fFormula"></div>
+        <div class="weights">
+          <div class="w"><span>Input image</span><div class="wbar"><i class="sig" id="wSig"></i></div><b id="wSigV"></b></div>
+          <div class="w"><span>Noise</span><div class="wbar"><i class="noi" id="wNoi"></i></div><b id="wNoiV"></b></div>
+        </div>
+        <div class="mini2">
+          <figure><canvas id="fX0"></canvas><figcaption>Clean image</figcaption></figure>
+          <figure><canvas id="fEps"></canvas><figcaption>Noise</figcaption></figure>
+        </div>
+      </aside>
+    </div>
+    <div class="strip reveal" id="fStrip"></div>
+
+    <!-- B: DiffusionUNet -->
+    <div class="sub reveal"><span class="sub-n">B</span><h3>DiffusionUNet predicts the noise</h3><span class="sub-hint">Walk through the 7 steps, or click a block</span></div>
+    <div class="dunet glass reveal">
+      <p class="dq">Its one job: look at a noisy image and answer <b>“which part of this is noise?”</b></p>
+      <div class="dsteps" id="dSteps"></div>
+      <div id="dunetSvg"></div>
+      <div class="dcap glass-2">
+        <canvas id="dVis" width="320" height="160"></canvas>
+        <div class="dcap-txt"><p class="kicker" id="dK"></p><h4 id="dH"></h4><p id="dP"></p></div>
+        <div class="dcap-nav">
+          <button class="icon-btn" id="dPrev" aria-label="Previous step">‹</button>
+          <button class="btn primary" id="dPlay">▶ Walk through</button>
+          <button class="icon-btn" id="dNext" aria-label="Next step">›</button>
+        </div>
+      </div>
+      <div class="dunet-foot">
+        <div class="dunet-t"><label for="eT">Noise level t <output id="eTOut">0</output></label><input type="range" id="eT" min="0" max="199" value="0"></div>
+        <div class="loss-pill" id="lossPill">L<sub>diff</sub> = ‖ ε − ε̂ ‖²</div>
+      </div>
+    </div>
+
+    <!-- C: clean estimate -->
+    <div class="sub reveal"><span class="sub-n">C</span><h3>Clean estimate</h3><span class="sub-hint">Make the noise guess worse and watch Ĥ⁽⁰⁾</span></div>
+    <div class="est glass reveal">
+      <div class="formula" id="estF">Ĥ⁽⁰⁾ = ( H⁽ᵗ⁾ − √(1−ᾱₜ) · ε̂ ) / √ᾱₜ</div>
+      <div class="est-row">
+        <figure><canvas id="eHt"></canvas><figcaption>Noisy image</figcaption></figure>
+        <span class="op">−</span>
+        <figure><canvas id="eEps"></canvas><figcaption>Predicted noise</figcaption></figure>
+        <span class="op">→</span>
+        <figure><canvas id="eH0"></canvas><figcaption>Clean estimate</figcaption></figure>
+      </div>
+      <div class="est-ctrl">
+        <label for="eErr">Noise-prediction error <output id="eErrOut">0%</output></label>
+        <input type="range" id="eErr" min="0" max="100" value="0">
+        <div class="thr-stats" id="eStats"></div>
+      </div>
+    </div>
+
+    <!-- D: reverse run -->
+    <div class="sub reveal"><span class="sub-n">D</span><h3>Reverse process, step by step</h3><span class="sub-hint">Play the run</span></div>
+    <div id="rEmpty" class="empty glass" hidden></div>
+    <div id="rBody">
+      <div class="rev-ctrls glass reveal">
+        <select id="rRun" aria-label="Run"></select>
+        <div class="seg" id="rChan"><button data-ch="0" class="on">Radar</button><button data-ch="1">Water Index</button></div>
+        <button class="btn primary" id="rPlay">▶ Play</button>
+        <input type="range" id="rI" min="0" max="0" value="0" aria-label="Denoising step">
+        <span class="t-pill" id="rT"></span>
+      </div>
+      <div class="trio reveal">
+        <figure class="glass"><canvas id="rXt"></canvas><figcaption><b>Current image</b></figcaption></figure>
+        <figure class="glass"><canvas id="rX0"></canvas><figcaption><b>Clean estimate</b></figcaption></figure>
+        <figure class="glass"><canvas id="rPx0"></canvas><figcaption><b>Water found</b> in clean estimate</figcaption></figure>
+      </div>
+      <div class="strip reveal" id="rStrip"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 03 SEGMENTATION -->
+  <section class="sec" id="segment">
+    <div class="sec-head reveal">
+      <span class="num">03</span>
+      <div>
+        <h2>Segmentation branch</h2>
+      </div>
+    </div>
+
+    <!-- A: pipeline -->
+    <div class="sub reveal"><span class="sub-n">A</span><h3>From image to mask</h3><span class="sub-hint">Click a step · hover to probe a pixel</span></div>
+    <div class="pipe reveal" id="pipe"></div>
+    <div class="detect-grid reveal">
+      <div class="dstage glass" id="dStage">
+        <img id="dImg" alt="">
+        <canvas id="dMask"></canvas>
+        <div class="unet" id="unet" hidden></div>
+        <div class="probe-dot" id="probeDot" hidden></div>
+      </div>
+      <aside class="dside glass">
+        <p class="kicker" id="dKicker"></p>
+        <h3 id="dTitle"></h3>
+        <div class="chips" id="dChips"></div>
+        <div class="thr" id="thrBox" hidden>
+          <label for="thr">Threshold τ <output id="thrOut">0.50</output></label>
+          <input type="range" id="thr" min="0.05" max="0.95" step="0.01" value="0.5">
+          <div class="thr-stats" id="thrStats"></div>
+        </div>
+        <div class="probe glass-2" id="probe">
+          <p class="probe-h">Pixel probe <span id="probeXY">hover the image</span></p>
+          <div class="meter"><span>Radar</span><div class="bar"><i id="mVh"></i></div><b id="vVh">–</b></div>
+          <div class="meter"><span>Water index</span><div class="bar"><i id="mNd"></i></div><b id="vNd">–</b></div>
+          <div class="meter"><span>P</span><div class="bar"><i id="mP"></i></div><b id="vP">–</b></div>
+          <p class="verdict" id="verdict"></p>
+        </div>
+        <button class="btn primary wide" id="runPipe">▶ Run</button>
+      </aside>
+    </div>
+
+    <!-- B: result -->
+    <div class="sub reveal"><span class="sub-n">B</span><h3>Result</h3><span class="sub-hint">Drag the handle</span></div>
+    <div class="compare-wrap reveal">
+      <div class="compare" id="compare">
+        <img id="cmpA" alt="">
+        <img id="cmpB" alt="">
+        <div class="cmp-handle" id="cmpHandle"><span></span></div>
+        <span class="cmp-tag l" id="cmpTagA"></span><span class="cmp-tag r" id="cmpTagB"></span>
+      </div>
+      <div class="cmp-legend" id="cmpLegend"></div>
+    </div>
+  </section>
+</main>
+
+
+<script src="data/bundle.js"></script>
+<script src="lib.js"></script>
+<script src="app2.js"></script>
+</body>
+</html>
