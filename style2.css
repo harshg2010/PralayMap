@@ -48,12 +48,13 @@ a { color: var(--cyan); }
 .org.right { justify-content: flex-end; }
 .org img { height: 76px; width: auto; max-width: 280px; object-fit: contain; display: block;  mix-blend-mode: multiply; }
 .org.right img { height: 80px; clip-path: inset(3px); }
+.org.left img { height: 64px; max-width: 300px; }
 .org-txt { display: none; font-family: var(--display); font-weight: 600; font-size: 16px; color: var(--text); white-space: nowrap;
   padding: 10px 16px; border: 1px dashed var(--edge-2); border-radius: 12px; }
 .org.nologo img { display: none; } .org.nologo .org-txt { display: inline-block; }
 .nav { display: flex; align-items: center; gap: 18px; padding: 6px 8px 6px 16px; border-radius: 999px;
   background: var(--glass-2); border: 1px solid var(--edge); min-width: 0; }
-@media (max-width: 900px) { .topbar { grid-template-columns: auto 1fr auto; height: 84px; padding: 0 12px; gap: 10px; } .org img, .org.right img { height: 56px; max-width: 140px; } }
+@media (max-width: 900px) { .topbar { grid-template-columns: auto 1fr auto; height: 84px; padding: 0 12px; gap: 10px; } .org img, .org.right img { height: 56px; max-width: 140px; } .org.left img { height: auto; max-width: 170px; } }
 @media (max-width: 640px) { .org-txt { font-size: 11px; padding: 4px 6px; } }
 .logo { font-family: var(--display); font-weight: 700; color: var(--text); text-decoration: none; display: flex;
   align-items: center; gap: 9px; letter-spacing: -.01em; white-space: nowrap; }

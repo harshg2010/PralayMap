@@ -31,8 +31,23 @@
   .blob.b3 { width: 380px; height: 380px; bottom: -80px; right: 20%; background: rgba(29, 111, 216, .10); }
 
   /* ---------- main frame */
-  .frame { position: relative; min-height: 100vh; padding: 70px 28px 170px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+  .frame { position: relative; min-height: 100vh; padding: 130px 28px 170px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
   .inner { position: relative; z-index: 1; width: 100%; max-width: 1180px; margin: 0 auto; }
+
+  /* institution logos: top-left and top-right corners */
+  .corner-logo { position: absolute; top: 22px; z-index: 2; display: flex; align-items: center;
+    padding: 10px 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(14, 28, 47, .08); }
+  .corner-logo.left { left: 28px; }
+  .corner-logo.right { right: 28px; }
+  .corner-logo img { display: block; width: auto; object-fit: contain; }
+  .corner-logo .iit { height: 52px; }
+  .corner-logo .anrf { height: 60px; clip-path: inset(3px); }
+  @media (max-width: 760px) {
+    .corner-logo { top: 14px; padding: 6px 10px; border-radius: 12px; }
+    .corner-logo.left { left: 14px; } .corner-logo.right { right: 14px; }
+    .corner-logo .iit { height: auto; width: 42vw; } .corner-logo .anrf { height: 40px; }
+  }
 
   .head { text-align: center; margin-bottom: 64px; }
   h1 { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -.025em; color: var(--ink); }
@@ -126,6 +141,8 @@
 <!-- ============================================================ MAIN FRAME -->
 <section class="frame" id="top">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="corner-logo left"><img class="iit" src="logos/iitbhu.jpg" alt="Indian Institute of Technology (BHU) Varanasi"></div>
+  <div class="corner-logo right"><img class="anrf" src="logos/anrf.png" alt="Anusandhan National Research Foundation (ANRF)"></div>
   <div class="inner">
 
     <header class="head reveal">
